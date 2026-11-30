@@ -10,6 +10,7 @@ The goal is to build a modular simulator that demonstrates C++ programming, netw
 - Node failure and recovery: Simulate nodes going offline and return to service.
 - Heartbeat monitoring: Multithreaded and concurrent node heartbeat monitoring
 - Timeout detection: Track missed heartbeats and identify offline nodes
+- Message serialization: Custom packet serialization/deserialization with validation. 
 
 ## Configuration
 Simulation parameters and node setup are currently configured in src/main.cpp.
@@ -53,7 +54,8 @@ Comm-sim/ \
 Comm Sim is being developed incrementally, with an emphasis on modular design, clear separation of responsibilities, and realistic communication failure scenarios.
 
 ## Planned Improvments
-- UDP and TCP communication between separate simulator processes
-- Packet serialization and deserialization
+- UDP communication between separate simulator processes
+- Command line interface
+- Multiprocess networking
 - Expanded automated testing and network failure scenarios
 
