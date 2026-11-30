@@ -4,6 +4,7 @@
 #include "Node.h"
 #include "Network.h"
 #include "Message.h"
+#include "UDPSocket.h"
 #include <iomanip>
 
 std::string priorityToString(Message::Priority priority) {
@@ -23,7 +24,7 @@ std::string priorityToString(Message::Priority priority) {
 
 int main() {
 	std::cout << "//Basic Setup" << std::endl;
-
+/*
 	Node node1(1, "Alpha");
 	Node node2(2, "Bravo");
 
@@ -459,6 +460,12 @@ int main() {
 	if (!Message::deserialize(invalidLengthPacket).has_value()) {
 		std::cout << "\nInvalid Length deserialization Failed" << std::endl;
 	}
+*/
+
+	UDPSocket testSocket;
+	std::cout << "Test socket open: " << testSocket.open() << std::endl;
+	std::cout << "Test socket bind to port 5000: " << testSocket.bind(5000) << std::endl;
+	std::cout << "Try opening socket again: " << testSocket.open() << std::endl;
 
 	return 0;
 }

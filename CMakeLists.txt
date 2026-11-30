@@ -14,6 +14,7 @@ add_executable(comm_sim
 	src/Node.cpp
 	src/Message.cpp
 	src/Network.cpp
+	src/UDPSocket.cpp
 )
 
 target_include_directories(comm_sim
