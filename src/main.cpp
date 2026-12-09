@@ -6,6 +6,9 @@
 #include "Message.h"
 #include "UDPSocket.h"
 #include <iomanip>
+#include <vector>
+#include <cstdint>
+
 
 std::string priorityToString(Message::Priority priority) {
 	switch (priority) {
@@ -461,11 +464,21 @@ int main() {
 		std::cout << "\nInvalid Length deserialization Failed" << std::endl;
 	}
 */
+	std::cout << "\n//Socket Tests" << std::endl;
 
 	UDPSocket testSocket;
 	std::cout << "Test socket open: " << testSocket.open() << std::endl;
 	std::cout << "Test socket bind to port 5000: " << testSocket.bind(5000) << std::endl;
 	std::cout << "Try opening socket again: " << testSocket.open() << std::endl;
+
+	UDPSocket testSocket2;
+	testSocket2.open();
+	testSocket2.bind(5001);
+	std::cout << "\nTest socket 2 created on port 5001\n" << std::endl;
+
+	std::vector<std::uint8_t> testData = {0x01, 0x02, 0x03, 0x04};
+
+	std::cout << "Trying to send message from socket 1 to socket 2: " << testSocket.sendTo(testData, "127.0.0.1", 5001) << std::endl;
 
 	return 0;
 }

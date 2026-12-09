@@ -1,6 +1,10 @@
 #ifndef UDPSOCKET_H
 #define UDPSOCKET_H
 
+#include <vector>
+#include <cstdint>
+#include <string>
+
 class UDPSocket {
 public:
 	UDPSocket();
@@ -8,6 +12,9 @@ public:
 
 	bool open();
 	bool bind(int port);
+	bool sendTo(const std::vector<std::uint8_t>& data,
+		const std::string& destinationIP,
+		int destinationPort);
 
 private:
 	int socketID_;

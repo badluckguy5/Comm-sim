@@ -49,3 +49,31 @@ bool UDPSocket::bind(int port) {
 
 	return false;
 }
+
+bool UDPSocket::sendTo(const std::vector<std::uint8_t>& data, const std::string& destinationIP, int destinationPort) {
+	if (socketID_ == -1) {
+		return false;
+	}
+
+	if (destinationPort < 1 || destinationPort > 65535) {
+		return false;
+	}
+
+	if (data.empty()) {
+		return false;
+	}
+
+	sockaddr_in destinationAddress{};
+	destinationAddress.sin_family = AF_INET;
+	destinationAddress.sin_port = htons(destinationPort);
+	if (inet_pton(AF_INET, destinationIP.c_str(), &destinationAddress.sin_addr) != 1) {
+		return false;
+	}
+
+	if (::sendto(socketID_, data.data(), data.size(), 0, reinterpret_cast<sockaddr*>(&destinationAddress), sizeof(destinationAddress)) == data.size()) {
+		return true;
+	}
+
+	return false;
+}
+
