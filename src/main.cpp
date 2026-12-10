@@ -27,7 +27,9 @@ std::string priorityToString(Message::Priority priority) {
 
 int main() {
 	std::cout << "//Basic Setup" << std::endl;
-/*
+
+	/*
+
 	Node node1(1, "Alpha");
 	Node node2(2, "Bravo");
 
@@ -463,7 +465,9 @@ int main() {
 	if (!Message::deserialize(invalidLengthPacket).has_value()) {
 		std::cout << "\nInvalid Length deserialization Failed" << std::endl;
 	}
-*/
+
+	*/
+
 	std::cout << "\n//Socket Tests" << std::endl;
 
 	UDPSocket testSocket;
@@ -480,5 +484,72 @@ int main() {
 
 	std::cout << "Trying to send message from socket 1 to socket 2: " << testSocket.sendTo(testData, "127.0.0.1", 5001) << std::endl;
 
+	std::vector<std::uint8_t> receivedData;
+
+	std::cout << "Socket 2 trying to receive message: " << testSocket2.receiveFrom(receivedData, 1024) << std::endl;
+
+	std::cout << "Data matches: " << (receivedData == testData) << std::endl;
+
+	for (auto byte : receivedData) {
+		std::cout << static_cast<int>(byte) << " " ;
+	}
+
+	std::cout << std::endl;
+
+	std::cout << "\n//Socket Message Test" << std::endl;
+
+	Message socketTestMessage(1, 2, Message::Type::Data, Message::Priority::High, "Hello over UDP!");
+
+	std::vector<std::uint8_t> serializedUDPTestMessage = socketTestMessage.serialize();
+
+	std::cout << "Socket 1 sending serialized message: " << testSocket.sendTo(serializedUDPTestMessage, "127.0.0.1", 5001) << std::endl;
+
+	std::vector<std::uint8_t> receivedUDPSerializedData;
+
+	std::cout << "Socket 2 receiving serialized message: " << testSocket2.receiveFrom(receivedUDPSerializedData, 1024) << std::endl;
+
+	auto deserializedUDPTest = Message::deserialize(receivedUDPSerializedData);
+
+	if (deserializedUDPTest.has_value()) {
+		std::cout << "Deserialization Successful" << std::endl;
+
+		std::cout << "Sender ID: " << deserializedUDPTest->getSenderId() << std::endl;
+		std::cout << "Receiver ID: " << deserializedUDPTest->getReceiverId() << std::endl;
+		std::cout << "Message Type: " << static_cast<int>(deserializedUDPTest->getType()) << std::endl;
+		std::cout << "Priority: " << static_cast<int>(deserializedUDPTest->getPriority()) << std::endl;
+		std::cout << "Content: " << deserializedUDPTest->getContent() << std::endl;
+	}
+	else {
+		std::cout << "\nDeserialization Failed" << std::endl;
+	}
+
+
 	return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

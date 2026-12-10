@@ -77,3 +77,19 @@ bool UDPSocket::sendTo(const std::vector<std::uint8_t>& data, const std::string&
 	return false;
 }
 
+bool UDPSocket::receiveFrom(std::vector<std::uint8_t>& buffer, std::size_t maxBytes) {
+	if (socketID_ == -1 || maxBytes == 0) {
+		return false;
+	}
+
+	buffer.resize(maxBytes);
+
+	ssize_t messageLength = recvfrom(socketID_, buffer.data(), buffer.size(), 0, nullptr, nullptr);
+
+	if (messageLength >= -1) {
+		buffer.resize(messageLength);
+		return true;
+	}
+
+	return false;
+}
