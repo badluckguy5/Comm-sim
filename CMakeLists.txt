@@ -21,3 +21,15 @@ target_include_directories(comm_sim
 	PRIVATE
 		${PROJECT_SOURCE_DIR}/include
 )
+
+add_executable(comm_node
+	src/comm_node.cpp
+	src/Node.cpp
+	src/Message.cpp
+	src/UDPSocket.cpp
+)
+
+target_include_directories(comm_node
+	PRIVATE
+		${PROJECT_SOURCE_DIR}/include
+)
