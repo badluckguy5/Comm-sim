@@ -1,14 +1,13 @@
 #include <iostream>
 #include <string>
 #include <stdexcept>
+#include <vector>
+#include <cstdint>
+#include "Node.h"
+#include "UDPSocket.h"
+#include "Message.h"
 
 int main(int argc, char* argv[]) {
-
-std::cout << "Argument count: " << argc << std::endl;
-
-	for (int i = 0; i < argc; i++) {
-		std::cout << "Argument " << i << ": " << argv[i] << std:: endl;
-	}
 
 	int nodeID = -1;
 	int port = -1;
@@ -95,6 +94,48 @@ std::cout << "Argument count: " << argc << std::endl;
 	if (nodeID == -1 || port == -1) {
 		std::cout << "Missing required argument" << std::endl;
 		return 1;
+	}
+
+	std::string name = "Node-" + std::to_string(nodeID);
+
+	Node node(nodeID, name);
+	UDPSocket socket;
+	bool socketOpened = socket.open();
+	bool socketbound = socket.bind(port);
+	std::cout << "Opening socket: " << socketOpened << std::endl;
+	if (!socketOpened) {
+		std::cerr << "Failed to open UDP socket" << std::endl;
+		return 1;
+	}
+
+	std::cout << "Binding socket to port " << port << ": " << socketBound << std::endl;
+	if (!socketBound) {
+		std::cerr << "Failed to bind UDP socket" << std::endl;
+		return 1;
+	}
+
+	node.start();
+	std::cout << node.getName() << " ID: " << node.getId() << " listening on UDP port " << port << std::endl;
+
+	std::vector<std::uint8_t> receivedData;
+	while (node.isRunning()) {
+		receivedData.clear();
+
+		if (socket.receiveFrom(receivedData, 1024)) {
+			auto deserializedMessage = Message::deserialize(receivedData);
+
+			if (deserializedMessage.has_value()) {
+				std::cout << "Message received" << std::endl;
+				std::cout << "Sender ID: " << deserializedMessage->getSenderId() << std::endl;
+				std::cout << "Receiver ID: " << deserializedMessage->getReceiverId() << std::endl;
+				std::cout << "Message Type: " << static_cast<int>(deserializedMessage->getType()) << std::endl;
+				std::cout << "Priority: " << static_cast<int>(deserializedMessage->getPriority()) << std::endl;
+				std::cout << "Content: " << deserializedMessage->getContent() << std::endl;
+			}
+			else {
+				std::cout << "Invalid message" << std::endl;
+			}
+		}
 	}
 
 	return 0;
