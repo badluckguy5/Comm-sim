@@ -3,6 +3,8 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <arpa/inet.h>
+#include <sys/time.h>
+#include <cerrno>
 
 UDPSocket::UDPSocket()
 	: socketID_(-1)
@@ -44,6 +46,14 @@ bool UDPSocket::bind(int port) {
 	localAddress.sin_addr.s_addr = htonl(INADDR_ANY);
 
 	if (::bind(socketID_, reinterpret_cast<sockaddr*>(&localAddress), sizeof(localAddress)) == 0) {
+		struct timeval timeout{};
+		timeout.tv_sec = 0;
+		timeout.tv_usec = 500000;
+
+		if (setsockopt(socketID_, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1) {
+			return false;
+		}
+
 		return true;
 	}
 
@@ -86,7 +96,7 @@ bool UDPSocket::receiveFrom(std::vector<std::uint8_t>& buffer, std::size_t maxBy
 
 	ssize_t messageLength = recvfrom(socketID_, buffer.data(), buffer.size(), 0, nullptr, nullptr);
 
-	if (messageLength >= -1) {
+	if (messageLength >= 0) {
 		buffer.resize(messageLength);
 		return true;
 	}

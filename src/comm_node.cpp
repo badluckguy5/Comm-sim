@@ -4,9 +4,36 @@
 #include <vector>
 #include <cstdint>
 #include <arpa/inet.h>
+#include <thread>
+#include <atomic>
+#include <functional>
 #include "Node.h"
 #include "UDPSocket.h"
 #include "Message.h"
+
+void receiveMessages(UDPSocket& socket, std::atomic<bool>& receiving) {
+	std::vector<std::uint8_t> receivedData;
+	while (receiving) {
+		receivedData.clear();
+
+		if (socket.receiveFrom(receivedData, 1024)) {
+			auto deserializedMessage = Message::deserialize(receivedData);
+
+			if (deserializedMessage.has_value()) {
+				std::cout << "Message received" << std::endl;
+				std::cout << "Sender ID: " << deserializedMessage->getSenderId() << std::endl;
+				std::cout << "Receiver ID: " << deserializedMessage->getReceiverId() << std::endl;
+				std::cout << "Message Type: " << static_cast<int>(deserializedMessage->getType()) << std::endl;
+				std::cout << "Priority: " << static_cast<int>(deserializedMessage->getPriority()) << std::endl;
+				std::cout << "Content: " << deserializedMessage->getContent() << std::endl;
+			}
+			else {
+				std::cout << "Invalid message" << std::endl;
+			}
+		}
+	}
+
+}
 
 int main(int argc, char* argv[]) {
 
@@ -16,7 +43,9 @@ int main(int argc, char* argv[]) {
 	std::string destinationIp;
 	int destinationPort = -1;
 	bool sendOnStart = false;
+	std::atomic<bool> receiving = true;
 
+	// --id id --port port --dest-id id --dest-ip ip --dest-port port --send-on-start
 	try {
 		for (int i = 1; i < argc; i++) {
 			if (std::string(argv[i]) == "--id") {
@@ -230,26 +259,26 @@ int main(int argc, char* argv[]) {
 		std::cout << "Start message sent: " << startMessageSent << std::endl;
 	}
 
-	std::vector<std::uint8_t> receivedData;
-	while (node.isRunning()) {
-		receivedData.clear();
+	std::thread receiverThread(receiveMessages, std::ref(socket), std::ref(receiving));
 
-		if (socket.receiveFrom(receivedData, 1024)) {
-			auto deserializedMessage = Message::deserialize(receivedData);
+	std::string input;
 
-			if (deserializedMessage.has_value()) {
-				std::cout << "Message received" << std::endl;
-				std::cout << "Sender ID: " << deserializedMessage->getSenderId() << std::endl;
-				std::cout << "Receiver ID: " << deserializedMessage->getReceiverId() << std::endl;
-				std::cout << "Message Type: " << static_cast<int>(deserializedMessage->getType()) << std::endl;
-				std::cout << "Priority: " << static_cast<int>(deserializedMessage->getPriority()) << std::endl;
-				std::cout << "Content: " << deserializedMessage->getContent() << std::endl;
-			}
-			else {
-				std::cout << "Invalid message" << std::endl;
-			}
+	while (std::getline(std::cin, input)) {
+		if (input == "quit") {
+			break;
+		}
+
+		Message message(nodeId, destinationId, Message::Type::Data, Message::Priority::Normal, input);
+		auto serializedMessage = message.serialize();
+
+		bool messageSent = socket.sendTo(serializedMessage, destinationIp, destinationPort);
+		if (!messageSent) {
+			std::cerr << "Failed to send message" << std::endl;
 		}
 	}
+
+	receiving = false;
+	receiverThread.join();
 
 	return 0;
 }
